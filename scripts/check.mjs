@@ -17,7 +17,9 @@ async function walk(url) {
         1,
         "One H1 per content page",
       );
-      assert(h.includes("noindex,nofollow"));
+      const blocked = ["preview", "development"].includes(process.env.VERCEL_ENV) || e.name === "404.html";
+      assert(h.includes('content="' + (blocked ? "noindex,nofollow" : "index,follow") + '"'));
+      assert(h.includes('<link rel="canonical" href="https://www.boldbeauty.uk/'));
       assert(h.includes('id="main"'));
       JSON.parse(
         h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1],
@@ -42,5 +44,15 @@ await walk(root);
 console.log(
   "PASS: " +
     checked +
-    " pages; internal links, assets, category anchors, JSON-LD, preview indexing and Booksy destination.",
+    " pages; internal links, assets, category anchors, JSON-LD, environment-specific indexing and Booksy destination.",
 );
+
+const preview = ["preview", "development"].includes(process.env.VERCEL_ENV);
+const robots = await readFile(new URL("robots.txt", root), "utf8");
+assert.equal(robots.includes("Disallow: /"), preview);
+if (!preview) assert(robots.includes("Sitemap: https://www.boldbeauty.uk/sitemap.xml"));
+const sitemap = await readFile(new URL("sitemap.xml", root), "utf8");
+assert.equal((sitemap.match(/<loc>/g) || []).length, 4);
+assert(!sitemap.includes("404"));
+const config = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
+assert(!config.headers.some(rule => rule.headers.some(h => h.key.toLowerCase() === "x-robots-tag" && /noindex/.test(h.value))));

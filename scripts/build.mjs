@@ -9,6 +9,8 @@ import { services } from "../src/services.mjs";
 import { priceMenu } from "../src/price-menu.mjs";
 import { gallery, awards } from "../src/gallery.mjs";
 import { uvLashes } from "../src/uv-lashes.mjs";
+const siteUrl = "https://www.boldbeauty.uk";
+const isPreview = ["preview", "development"].includes(process.env.VERCEL_ENV);
 const out = new URL("../dist/", import.meta.url);
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
@@ -76,6 +78,8 @@ const schema = {
   "@context": "https://schema.org",
   "@type": "BeautySalon",
   name: b.name,
+  url: siteUrl + "/",
+  "@id": siteUrl + "/#salon",
   description:
     "Lashes, brows, lip blush and skin treatments with Jade in Lowton.",
   address: {
@@ -95,7 +99,7 @@ const layout = (path, title, description, content) =>
   esc(title) +
   '</title><meta name="description" content="' +
   esc(description) +
-  '"><meta name="robots" content="noindex,nofollow"><meta property="og:type" content="website"><meta property="og:title" content="' +
+  '"><meta name="robots" content="' + (isPreview || path === "/404/" ? "noindex,nofollow" : "index,follow") + '"><link rel="canonical" href="' + siteUrl + path + '"><meta property="og:url" content="' + siteUrl + path + '"><meta property="og:type" content="website"><meta property="og:title" content="' +
   esc(title) +
   '"><meta property="og:description" content="' +
   esc(description) +
@@ -167,7 +171,7 @@ const reviewSection =
     .join("") +
   "</div></section>";
 const home =
-  '<section class="hero"><div class="hero-copy"><p class="eyebrow">Be you. Be bold.</p><h1>Your beauty.<br>A little bolder.</h1><p>Lashes, brows, lip blush and skin treatments with Jade in Lowton.</p><div class="hero-actions"><a class="button" href="/treatments/">Explore treatments ' +
+  '<section class="hero"><div class="hero-copy"><p class="eyebrow">Be you. Be bold.</p><h1>Your beauty.<br>A little bolder.</h1><p>Eyelash extensions, brows, lip blush and skin treatments with Jade in Lowton.</p><div class="hero-actions"><a class="button" href="/treatments/">Explore treatments ' +
   arrow +
   '</a><a class="text-link" href="' +
   b.booksy +
@@ -259,8 +263,8 @@ const privacy =
 const pages = [
   [
     "",
-    "Bold Beauty | Lashes, Brows & Lip Blush in Lowton",
-    "Beauty treatments with Jade in Lowton. Explore lashes, brows, lip blush and skin treatments, read client reviews and book through Booksy.",
+    "Eyelash Extensions in Lowton | Bold Beauty",
+    "Eyelash extensions in Lowton with Jade at Bold Beauty. Explore classic, hybrid and Russian lashes, brows, lip blush and facials. Book on Booksy.",
     home,
   ],
   [
@@ -301,8 +305,12 @@ await writeFile(
       "</a></section>",
   ),
 );
-await writeFile(new URL("robots.txt", out), "User-agent: *\nDisallow: /\n");
-console.log("Built 4 pages + 404. Preview indexing is disabled.");
+await writeFile(new URL("robots.txt", out), isPreview
+  ? "User-agent: *\nDisallow: /\n"
+  : "User-agent: *\nAllow: /\nSitemap: " + siteUrl + "/sitemap.xml\n");
+const sitemap = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + pages.map(([path]) => '<url><loc>' + siteUrl + '/' + (path ? path + '/' : '') + '</loc></url>').join('') + '</urlset>';
+await writeFile(new URL("sitemap.xml", out), sitemap);
+console.log("Built 4 pages + 404. Indexing: " + (isPreview ? "preview blocked" : "production enabled"));
 
 
 

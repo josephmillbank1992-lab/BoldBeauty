@@ -20,8 +20,8 @@ The logo is Jade’s supplied logo, resized without redesign. The lash photograp
 
 - Confirm the treatment wording, business address, eight years of experience and qualifications with Jade.
 - Obtain any remaining treatment photographs, opening hours, privacy contact details and policies. Do not invent missing details.
-- Confirm domain ownership and chosen canonical domain. No custom domain is connected by this build.
-- Preview pages are deliberately noindex/nofollow in HTML, robots.txt and Vercel headers. Before public launch, remove all three restrictions, add canonical and absolute social metadata, generate a sitemap for the confirmed domain and verify the live domain in Search Console.
+- Production canonical domain: https://www.boldbeauty.uk (the apex redirects to www).
+- Production builds allow crawling and indexing, with canonical URLs, absolute social URLs and a four-page sitemap. VERCEL_ENV=preview or development keeps HTML and robots.txt blocked. The 404 remains noindex. Vercel also protects preview deployments. Verify the live domain in Search Console and submit /sitemap.xml after launch.
 - Privacy notice is a factual draft describing this build; Jade should approve business-specific processing details before launch.
 - No analytics, advertising, accounts or booking database are included. Bookings stay on Booksy.
 
@@ -45,3 +45,6 @@ October 30: Added Jade's supplied working photographs, treatment galleries and 2
 October 30 follow-up: Added the supplied microneedling image to the Skin & Facials card and treatment section, replacing the illustration. Treatment-page image preserves the full photograph.
 UV update: UV light-cured adhesive is included as standard at no extra cost. Home teaser and detailed lash feature explain the process, qualified comfort/retention benefits and aftercare. New Russian lash, facial and lip blush images added.
 Homepage hero now uses a rounded six-photo mosaic inspired by the supplied reference, with the existing typography and monochrome palette.
+
+## 24 November 2026 search visibility fix
+Removed preview indexing restrictions from production HTML, robots.txt and response headers. Added canonical URLs, og:url, salon identity URL and sitemap; clarified the homepage title and description for eyelash extensions in Lowton. Production and preview builds both pass the link, asset, structured-data and indexing checks. Search Console indexing requests and ranking assessment remain separate from deployment.
